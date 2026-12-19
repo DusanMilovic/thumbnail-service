@@ -29,6 +29,23 @@ input directory could not be read, `130` interrupted.
 `npm run check` runs the type check, the linter and the tests. The tests use an in-memory file
 system and fake processes, so they do not need ffmpeg.
 
+## Demo
+
+`npm run demo` builds the program and runs it on `demo/videos`, writing to `demo/thumbnails`:
+
+```
+demo/videos/
+  clip.mp4               generated
+  clip.mov               generated, does not collide with clip.mp4
+  notes.txt              ignored, not a video
+  trips/broken.mkv       fails: not a real video, so it is not retried
+  trips/2024/BEACH.MP4   generated, extensions are case-insensitive
+```
+
+The first run generates three thumbnails and exits with code `1` because of `broken.mkv`. A second
+run skips the three that are up to date. Touch a video (`touch demo/videos/clip.mp4`) to see its
+thumbnail regenerated, or delete `demo/thumbnails` to start over.
+
 ## Structure
 
 ```
