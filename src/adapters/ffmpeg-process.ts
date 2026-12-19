@@ -24,7 +24,8 @@ export function createFfmpegLauncher(ffmpegPath: string): StartThumbnailProcess 
       // The explicit protocol keeps ffmpeg from parsing names such as "a:b.mp4" as a URL.
       '-i', `file:${videoPath}`,
       // The thumbnail filter picks a representative frame, which avoids black intro frames.
-      '-vf', `thumbnail,scale=${THUMBNAIL_WIDTH}:-2`,
+      // It keeps 100 frames in memory to choose from, so they are scaled down first.
+      '-vf', `scale=${THUMBNAIL_WIDTH}:-2,thumbnail`,
       '-frames:v', '1',
       '-update', '1',
       '-y', `file:${outputPath}`,
