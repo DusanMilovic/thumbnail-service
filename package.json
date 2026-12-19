@@ -1,0 +1,25 @@
+{
+  "name": "thumbnail-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scans a file system for videos and generates thumbnail previews for them",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
