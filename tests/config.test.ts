@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { parseConfig } from '../src/config.js';
+import { isHelpRequested, parseConfig } from '../src/config.js';
 
 const REQUIRED = ['--input', '/in', '--output', '/out'];
+
+describe('isHelpRequested', () => {
+  it('is true when --help or -h is among the arguments', () => {
+    expect(isHelpRequested(['--help'])).toBe(true);
+    expect(isHelpRequested(['-h'])).toBe(true);
+    expect(isHelpRequested([...REQUIRED, '--help'])).toBe(true);
+  });
+
+  it('is false for a normal run', () => {
+    expect(isHelpRequested(REQUIRED)).toBe(false);
+  });
+});
 
 describe('parseConfig', () => {
   it('applies defaults', () => {

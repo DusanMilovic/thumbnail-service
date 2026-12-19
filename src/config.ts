@@ -15,9 +15,14 @@ export const USAGE = `Usage: npm start -- --input <dir> --output <dir> [options]
   --concurrency <n>      videos processed at the same time (default: 4)
   --timeout-seconds <n>  time limit for a single ffmpeg process (default: 120)
   --max-attempts <n>     attempts per video (default: 3)
+  -h, --help             show this text
 
 Environment:
   FFMPEG_PATH            ffmpeg binary to use (default: ffmpeg)`;
+
+export function isHelpRequested(args: string[]): boolean {
+  return args.includes('--help') || args.includes('-h');
+}
 
 /** Throws an error with a readable message if the arguments are not valid. */
 export function parseConfig(args: string[], env: NodeJS.ProcessEnv): Config {

@@ -1,7 +1,7 @@
 import { assertFfmpegAvailable, createFfmpegLauncher } from './adapters/ffmpeg-process.js';
 import { JsonLogger } from './adapters/json-logger.js';
 import { LocalFileSystem } from './adapters/local-file-system.js';
-import { type Config, parseConfig, USAGE } from './config.js';
+import { type Config, isHelpRequested, parseConfig, USAGE } from './config.js';
 import { ThumbnailGenerator } from './core/thumbnail-generator.js';
 import { ThumbnailService } from './core/thumbnail-service.js';
 
@@ -10,7 +10,15 @@ const EXIT_SOME_FAILED = 1;
 const EXIT_FATAL = 2;
 const EXIT_INTERRUPTED = 130;
 
-async function main(config: Config): Promise<number> {
+/** Returns the exit code. */
+async function main(args: string[]): Promise<number> {
+  if (isHelpRequested(args)) {
+    console.log(USAGE);
+    return EXIT_OK;
+  }
+  const config = readConfig(args);
+  if (!config) return EXIT_FATAL;
+
   await assertFfmpegAvailable(config.ffmpegPath);
 
   // The first signal shuts down gracefully, a second one ends the program immediately.
@@ -39,23 +47,18 @@ async function main(config: Config): Promise<number> {
   return summary.failed + summary.unreadableDirectories > 0 ? EXIT_SOME_FAILED : EXIT_OK;
 }
 
-function readConfig(): Config | undefined {
+function readConfig(args: string[]): Config | undefined {
   try {
-    return parseConfig(process.argv.slice(2), process.env);
+    return parseConfig(args, process.env);
   } catch (error) {
     console.error(`${(error as Error).message}\n\n${USAGE}`);
     return undefined;
   }
 }
 
-const config = readConfig();
-if (!config) {
+try {
+  process.exitCode = await main(process.argv.slice(2));
+} catch (error) {
+  console.error(`Fatal: ${(error as Error).message}`);
   process.exitCode = EXIT_FATAL;
-} else {
-  try {
-    process.exitCode = await main(config);
-  } catch (error) {
-    console.error(`Fatal: ${(error as Error).message}`);
-    process.exitCode = EXIT_FATAL;
-  }
 }
