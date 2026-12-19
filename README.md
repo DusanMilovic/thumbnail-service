@@ -100,8 +100,10 @@ removed.
 
 - Videos are recognised by extension. `.ts` is left out because it usually means TypeScript.
 - Symlinks are not followed, which also rules out cycles.
-- A video replaced by one with an *older* modification time is not noticed. Storing the size and
-  modification time of the source would solve this.
+- A video replaced by one with an *older* modification time is not noticed.
+- A video with a modification time in the future, for example from a camera with a wrong clock,
+  gets its thumbnail regenerated on every run until that time has passed. Storing the size and
+  modification time of the source would solve both of these.
 - Permanently broken videos are tried again on every run.
 - Thumbnails of deleted videos are not removed.
 - If the program itself is killed with SIGKILL, `.tmp-*.jpg` files can be left in the output
