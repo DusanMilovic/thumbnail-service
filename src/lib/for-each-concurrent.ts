@@ -27,6 +27,7 @@ export async function forEachConcurrent<T>(
     }
   };
 
+  // Start "concurrency" workers. They share one iterator, so each video goes to exactly one of them
   await Promise.all(Array.from({ length: concurrency }, worker));
 
   if (errors.length > 0) {

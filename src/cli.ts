@@ -19,6 +19,7 @@ async function main(args: string[]): Promise<number> {
   const config = readConfig(args);
   if (!config) return EXIT_FATAL;
 
+  // Check if ffmpeg is installed and we have right path
   await assertFfmpegAvailable(config.ffmpegPath);
 
   // The first signal shuts down gracefully, a second one ends the program immediately.
