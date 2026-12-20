@@ -9,7 +9,7 @@ const VIDEO_EXTENSIONS: ReadonlySet<string> = new Set([
 ]);
 
 export function isVideoFile(path: string): boolean {
-  return VIDEO_EXTENSIONS.has(extname(path).toLowerCase());
+  return VIDEO_EXTENSIONS.has(extname(path));
 }
 
 export interface ScanOptions {
