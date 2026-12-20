@@ -19,6 +19,7 @@ npm start -- --input ./videos --output ./thumbnails
 | `--concurrency` | 4 | Videos processed at the same time |
 | `--timeout-seconds` | 120 | Time limit for a single ffmpeg process |
 | `--max-attempts` | 3 | Attempts per video |
+| `-h`, `--help` | | Prints the usage |
 
 Set `FFMPEG_PATH` if ffmpeg is not on the `PATH`.
 
@@ -54,9 +55,11 @@ src/
   core/       The logic, which depends only on the ports and lib
     scan-videos.ts          walks the tree and yields video paths
     thumbnail-generator.ts  one video: timeout, retries, atomic publishing
+    thumbnail-path.ts       where the thumbnail of a video is stored
     thumbnail-service.ts    one run: scan, skip what is up to date, generate the rest
   lib/        Generic helpers: bounded concurrency, process timeout
   adapters/   Local implementations of the ports
+  config.ts   Command-line arguments and their defaults
   cli.ts      Wires everything together
 ```
 
@@ -65,10 +68,18 @@ The task says implementations of the file system and process interfaces can be a
 
 ## Design decisions
 
-**File system interface.** I changed the suggested interface in three ways. It is async, because the
-file system may be remote. Listing is a stream that includes the entry type, so large directories
-are not held in memory and the scan needs no extra call per file. It also has the few write
-operations needed to store thumbnails.
+**File system interface.** The task allows changing the suggested interface, as long as it can be
+implemented on a POSIX file system. I changed it in these ways:
+
+- Every method is async, because the file system may be remote.
+- `listFiles` is a stream that includes the type of each entry. Large directories are not held in
+  memory, and the scan needs no extra call per file to learn whether it is a directory.
+- `openFile` is called `getFileInfo`, because it reads metadata and does not open the file. It
+  returns only what the program uses: the size and the modification time. `isDirectory` moved to
+  the listing, and `name` and `permissions` are not needed.
+- `createDirectory`, `rename` and `removeFile` are added, because storing thumbnails needs them.
+
+Each method maps directly to a POSIX operation: `readdir`, `stat`, `mkdir`, `rename` and `unlink`.
 
 **Concurrency.** A fixed number of workers pull videos from the scanner. The scanner only advances
 when a worker is free, so memory use does not grow with the number of videos.
@@ -94,7 +105,7 @@ so an interrupted run continues where it stopped.
   output is checked as well.
 
 **Shutdown.** On SIGINT or SIGTERM, running ffmpeg processes are killed and their temporary files
-removed.
+removed. A second signal ends the program immediately, without this cleanup.
 
 ## Known limitations
 
@@ -106,8 +117,11 @@ removed.
   modification time of the source would solve both of these.
 - Permanently broken videos are tried again on every run.
 - Thumbnails of deleted videos are not removed.
-- If the program itself is killed with SIGKILL, `.tmp-*.jpg` files can be left in the output
-  directory.
+- If the program itself is killed with SIGKILL or by a second signal, `.tmp-*.jpg` files can be
+  left in the output directory.
+- If an ffmpeg process cannot be killed, for example when it hangs on a dead network mount, the
+  run still finishes and prints its summary, but the program does not exit until that process is
+  gone.
 
 ## Scaling further
 
