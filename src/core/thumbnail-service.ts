@@ -44,7 +44,7 @@ export class ThumbnailService {
     const { inputDir, outputDir, concurrency } = this.options;
     const summary: RunSummary = { generated: 0, skipped: 0, failed: 0, unreadableDirectories: 0 };
 
-    const videos = scanVideos(fileSystem, inputDir, {
+    const videoSource = scanVideos(fileSystem, inputDir, {
       excludedDirectory: outputDir,
       onDirectoryError: (path, error) => {
         summary.unreadableDirectories++;
@@ -53,7 +53,7 @@ export class ThumbnailService {
       signal,
     });
 
-    await forEachConcurrent(videos, concurrency, async (videoPath) => {
+    await forEachConcurrent(videoSource, concurrency, async (videoPath) => {
       if (signal.aborted) return;
       try {
         summary[await this.processVideo(videoPath, signal)]++;
